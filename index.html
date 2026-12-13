@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣小吃圖鑑｜從北吃到南</title>
+<meta name="description" content="收錄台灣各地代表小吃：地區、分類、熱量概算、故事與知名覓食地點，還有吃過清單與小吃測驗。">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#1d1025;color:#f7ead9;line-height:1.55}
+header{background:radial-gradient(900px 320px at 20% -40px,#7b1e3b,transparent),linear-gradient(135deg,#2a1230,#4a1530 60%,#7a2418);padding:30px 18px 24px;border-bottom:3px solid #f5b942}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}header .wrap{padding:0}
+h1{margin:0;font-size:clamp(28px,6vw,46px)}h1 .neon{color:#ffd166;text-shadow:0 0 18px rgba(255,180,60,.55)}
+.sub{opacity:.92}.badge{display:inline-block;border:1px solid #f5b942;color:#ffd166;border-radius:999px;padding:2px 12px;font-size:13px;margin-top:10px}
+main{padding:16px 0}
+.card{background:#2a1836;border:1px solid #4a2b55;border-radius:18px;padding:18px;margin:14px 0}
+h2{margin:0 0 12px;font-size:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=search],select{font:inherit;padding:10px 12px;border:1.5px solid #5c3a6b;border-radius:12px;background:#1d1025;color:#f7ead9}
+input[type=search]{flex:1;min-width:170px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:#e63946;color:#fff;font-weight:700}
+button.secondary{background:transparent;color:#ffd166;border:1.5px solid #f5b942}
+button.ghost{background:#3a2149;color:#f7ead9}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pill{background:#3a2149;color:#f7ead9;border:1.5px solid #5c3a6b;padding:7px 16px;border-radius:999px;font-weight:700}
+.pill[aria-pressed=true]{background:#f5b942;color:#3a1c00;border-color:#f5b942}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{font-size:14px;font-weight:700}label select{width:100%;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.snack{background:#331d42;border:1px solid #523363;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.snack .emoji{font-size:40px;line-height:1}
+.snack h3{margin:0;font-size:19px}
+.meta{font-size:13px;color:#cdb8dd}
+.kcal{color:#ffd166;font-weight:800}
+.tag{display:inline-block;background:#4a2b55;border-radius:999px;padding:1px 9px;font-size:12px;margin-right:4px;color:#ffd9a0}
+.snack p{margin:0;font-size:14px;color:#e8d9f2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.snack .actions{margin-top:auto;display:flex;gap:8px}
+.snack .actions button{flex:1;padding:8px;font-size:14px}
+.eaten-btn[aria-pressed=true]{background:#2e7d32}
+.progress{height:14px;background:#1d1025;border-radius:99px;overflow:hidden;border:1px solid #5c3a6b}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#f5b942,#e63946);transition:width .3s}
+.muted{color:#cdb8dd;font-size:14px}
+.quiz-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.quiz-opts button{background:#3a2149;border:1.5px solid #5c3a6b;color:#f7ead9;padding:14px}
+.quiz-opts button.correct{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.quiz-opts button.wrong{background:#8d1f2d;border-color:#8d1f2d;color:#fff}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,92vw);width:560px;background:#2a1836;color:#f7ead9}
+dialog::backdrop{background:rgba(10,4,18,.65)}
+.modal-body{padding:24px}.modal-body .emoji{font-size:56px}
+footer{padding:24px 16px 40px;color:#b79cc9;font-size:13px;text-align:center}
+.empty{text-align:center;padding:26px;color:#cdb8dd}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.snack{padding:12px}.snack h3{font-size:16px}}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🏮 台灣<span class="neon">小吃圖鑑</span></h1>
+<p class="sub">從基隆廟口到墾丁大街，一口吃遍全台。搜尋、篩選、打勾吃過的，再來挑戰小吃測驗！</p>
+<span class="badge" id="statBadge">載入中…</span>
+</div></header>
+<main class="wrap">
+<section class="card" aria-label="搜尋與篩選">
+<h2>🔍 找小吃</h2>
+<div class="row"><input type="search" id="search" placeholder="搜尋小吃、故事或地點，例如：蚵仔、台南、夜市…" aria-label="搜尋小吃"></div>
+<div class="pills" id="regionPills" role="group" aria-label="地區篩選"></div>
+<div class="filters">
+<label>分類<select id="catFilter"><option value="">全部分類</option></select></label>
+<label>排序<select id="sortSel">
+<option value="name">依名稱</option>
+<option value="kcal-asc">熱量：低 → 高</option>
+<option value="kcal-desc">熱量：高 → 低</option>
+</select></label>
+<label>清單<select id="eatenFilter"><option value="">全部顯示</option><option value="eaten">只看吃過的 ✅</option><option value="todo">只看還沒吃的</option></select></label>
+</div>
+</section>
+
+<section class="card" aria-label="我的吃過清單">
+<h2>✅ 我的吃過清單 <span class="muted" id="progressText"></span></h2>
+<div class="progress" role="progressbar" aria-label="吃過進度"><i id="progressBar" style="width:0%"></i></div>
+<p class="muted" id="progressHint"></p>
+</section>
+
+<section aria-label="小吃列表">
+<p class="muted" id="resultCount" aria-live="polite"></p>
+<div class="grid" id="snackGrid"></div>
+<div class="empty" id="emptyMsg" hidden>找不到符合的小吃，換個關鍵字或放寬篩選試試。</div>
+</section>
+
+<section class="card" aria-label="小吃測驗">
+<h2>🎓 小吃測驗</h2>
+<div id="quizBox">
+<p class="muted">看描述猜小吃，共 10 題。準備好挑戰你的味蕾記憶了嗎？</p>
+<button type="button" id="quizStart">開始測驗</button>
+</div>
+</section>
+</main>
+
+<dialog id="detailDialog" aria-label="小吃詳情"><div class="modal-body" id="detailBody"></div></dialog>
+
+<footer>
+<p>⚠️ 免責聲明：熱量為概算值，會依店家分量與做法而異；店家資訊與營業狀況以現場為準，本站不保證即時正確性。</p>
+<p>台灣小吃圖鑑 · 吃過清單只存在你的瀏覽器（localStorage）。</p>
+</footer>
+
+<script>
+"use strict";
+/* [名稱, 地區, 分類, 熱量kcal, emoji, 知名覓食地, 故事] */
+const RAW = [
+["牛肉麵","北","麵食",750,"🍜","台北永康街","源自眷村家常味，紅燒湯頭配手工麵，台北牛肉麵節更讓它名揚國際。"],
+["小籠包","北","鹹點",560,"🥟","台北永康街","薄皮包著鮮肉與湯汁，輕輕提、慢慢移、先開窗、後喝湯是行家吃法。"],
+["胡椒餅","北","炸物",320,"🫓","台北饒河夜市","炭火窯烤的餅皮酥香，內餡胡椒豬肉多汁，排隊人潮是饒河夜市地標。"],
+["蚵仔麵線","北","湯品",380,"🍲","台北西門町","柴魚高湯勾芡，蚵仔與大腸雙拼，加辣與醋是老台北的靈魂吃法。"],
+["滷肉飯","北","飯食",600,"🍚","台北華西街","手切豬皮丁慢滷出膠質，淋在白飯上油亮鹹香，是庶民美食之王。"],
+["豪大雞排","北","炸物",650,"🍗","台北士林夜市","比臉還大的雞排裹粉酥炸，胡椒粉一撒，士林夜市的傳奇排隊名物。"],
+["九份芋圓","北","甜點",300,"🍡","新北九份老街","礦工時代的甜湯，芋圓地瓜圓 Q 彈，配紅豆湯望海景最對味。"],
+["淡水阿給","北","鹹點",350,"🧆","新北淡水老街","油豆腐包冬粉淋甜辣醬，名字來自日語「油揚げ」的諧音。"],
+["淡水鐵蛋","北","鹹點",180,"🥚","新北淡水老街","滷蛋反覆滷曬變得 Q 彈黝黑，像鐵球一樣紮實，是淡水必買伴手禮。"],
+["刈包","北","鹹點",480,"🥙","台北公館","台式漢堡：鬆軟麵皮夾滷五花、酸菜、花生粉與香菜，尾牙必吃。"],
+["深坑臭豆腐","北","炸物",480,"🧀","新北深坑老街","豆腐之鄉的招牌，外酥內嫩配泡菜，聞起來臭、吃起來香。"],
+["藥燉排骨","北","湯品",450,"🍖","台北士林夜市","中藥材慢燉排骨，湯頭甘甜回甘，冬天夜市裡最暖胃的一碗。"],
+["大腸包小腸","北","鹹點",520,"🌭","台北饒河夜市","糯米腸剖開夾香腸，再塞蒜片酸菜，台式熱狗的創意吃法。"],
+["蔥抓餅","北","鹹點",380,"🥞","台北永康街","麵糰層層抓出酥鬆口感，加蛋加九層塔，現煎現吃最香。"],
+["雪花冰","北","甜點",380,"🍧","台北永康街","冰磚刨成雪花般細緻，芒果口味紅遍海外，排隊名店代表。"],
+["排骨酥湯","北","湯品",380,"🥣","台北饒河夜市","炸排骨酥泡進蘿蔔湯，酥皮吸滿湯汁，夜市老饕的隱藏版。"],
+["珍珠奶茶","中","飲品",550,"🧋","台中春水堂一帶","1980年代台中茶館把粉圓加進奶茶，搖出台灣最知名的飲品外交官。"],
+["太陽餅","中","甜點",280,"☀️","台中自由路","酥皮包麥芽糖餡，層層掉屑，台中伴手禮的代名詞。"],
+["彰化肉圓","中","鹹點",420,"🍥","彰化市","低溫油泡的皮 Q 彈透亮，包肉塊與筍丁，淋甜辣醬最對味。"],
+["爌肉飯","中","飯食",700,"🍖","彰化市","整塊帶皮五花慢滷入味，彰化人早餐就吃這一碗，霸氣十足。"],
+["貓鼠麵","中","麵食",380,"🍜","彰化市","名字源自閩南語「老鼠麵」的諧音，小顆肉丸配油麵湯，古早味十足。"],
+["鹿港蚵仔煎","中","炸物",450,"🦪","彰化鹿港老街","鹿港蚵仔新鮮肥美，粉漿煎得恰恰，淋上甜辣醬是海港味。"],
+["牛舌餅","中","甜點",220,"👅","彰化鹿港老街","形似牛舌的薄餅，麥芽餡香甜，鹿港百年老街的經典伴手禮。"],
+["大甲芋頭冰","中","甜點",320,"🍦","台中大甲","大甲芋頭香濃綿密，做成冰品芋香撲鼻，鎮瀾宮周邊必吃。"],
+["炒麵豬血湯","中","湯品",400,"🥣","台中第二市場","台中人早餐套餐：炒麵配豬血湯，加東泉辣椒醬是靈魂。"],
+["麻薏湯","中","湯品",150,"🌿","台中南屯","黃麻嫩葉搓揉去苦，配地瓜煮湯，是台中獨有的消暑古早味。"],
+["清水米糕","中","飯食",450,"🍙","台中清水","筒仔米糕淋上肥瘦滷肉與甜辣醬，清水人的驕傲。"],
+["日月潭紅茶","中","飲品",120,"🍵","南投日月潭","日治時期引進阿薩姆茶種，潭邊茶香濃郁，加牛奶更是一絕。"],
+["草屯麻糬","中","甜點",200,"🍡","南投草屯","糯米糰包花生芝麻粉，軟Q不黏牙，南投伴手禮代表。"],
+["客家粄條","中","麵食",480,"🍝","苗栗市","在來米磨漿做成的粄條滑溜有米香，配油蔥酥與韭菜最客家。"],
+["水晶餃","中","鹹點",300,"💎","苗栗市","樹薯粉皮晶瑩剔透，包豬肉餡，苗栗市場的人氣小吃。"],
+["擔仔麵","南","麵食",380,"🍜","台南市","1895年漁夫挑擔沿街叫賣，小碗精緻，肉燥與蝦湯是靈魂。"],
+["虱目魚粥","南","湯品",320,"🐟","台南市","台南人的早餐：虱目魚鮮甜無腥，配油條或魚肚最奢華。"],
+["台南牛肉湯","南","湯品",350,"🥩","台南市","清晨現宰溫體牛，熱湯沖出粉嫩色澤，是台南清晨的儀式。"],
+["蝦捲","南","炸物",420,"🍤","台南安平","火燒蝦混魚漿包豬網油酥炸，安平老街排隊名物。"],
+["麻豆碗粿","南","鹹點",300,"🍮","台南麻豆","在來米漿蒸製，包肉塊與蛋黃，淋蒜蓉醬油膏，麻豆名產。"],
+["安平豆花","南","甜點",200,"🍮","台南安平","鹽滷豆花綿密細緻，配珍珠或紅豆，古堡邊的清涼滋味。"],
+["棺材板","南","炸物",480,"🍞","台南市","厚片吐司炸成盒狀填入濃湯餡，名字嚇人、味道迷人。"],
+["鱔魚意麵","南","麵食",550,"🍝","台南市","大火快炒鱔魚脆口，意麵吸滿酸甜醬汁，鑊氣十足。"],
+["台南米糕","南","飯食",450,"🍚","台南市","糯米淋肉燥、魚鬆與小黃瓜，台南小吃的經典組合。"],
+["肉燥飯","南","飯食",550,"🍚","台南市","南部肉燥肥瘦分明帶甜味，與北部滷肉飯是不同門派。"],
+["土魠魚羹","南","湯品",420,"🐠","台南市","炸土魠魚塊泡進甜羹湯，加烏醋與香菜，台南味滿點。"],
+["嘉義雞肉飯","南","飯食",550,"🍗","嘉義市","火雞肉絲淋雞油與油蔥，嘉義人心中不可撼動的第一名。"],
+["沙鍋魚頭","南","湯品",650,"🍲","嘉義市","炸魚頭配白菜沙茶湯，排隊名店讓嘉義夜晚大排長龍。"],
+["方塊酥","南","甜點",240,"🍪","嘉義市","千層酥餅香脆，嘉義伴手禮老字號，配茶最對味。"],
+["萬巒豬腳","南","鹹點",700,"🐖","屏東萬巒","滷豬腳皮Q肉嫩，沾蒜蓉醬，萬巒豬腳街聞名全台。"],
+["潮州冷熱冰","南","甜點",350,"🍨","屏東潮州","熱湯圓配剉冰，冰火交融、由下往上吃是潮州人的堅持。"],
+["鴨肉飯","南","飯食",550,"🦆","高雄鹽埕","煙燻鴨肉切絲鋪飯淋鴨油，鹽埕老店的招牌。"],
+["木瓜牛奶","南","飲品",280,"🥛","高雄市","高雄木瓜香甜，現打牛奶濃郁，是夜市飲品的常勝軍。"],
+["旗津海產粥","南","湯品",400,"🦐","高雄旗津","滿滿海鮮的飯湯，渡輪到旗津的第一碗海味。"],
+["古坑咖啡","南","飲品",80,"☕","雲林古坑","台灣咖啡原鄉，華山一帶咖啡香，夜景配咖啡最浪漫。"],
+["三星蔥餅","東","鹹點",350,"🧅","宜蘭三星","三星蔥香甜不嗆，包進餅皮煎得酥香，蔥的故鄉代表作。"],
+["宜蘭卜肉","東","炸物",550,"🥓","宜蘭市","里肌肉裹粉酥炸，名字來自台語「爆肉」，配椒鹽最涮嘴。"],
+["糕渣","東","炸物",300,"🧈","宜蘭市","高湯凍裹粉油炸，外酥內燙口，宜蘭辦桌菜的經典。"],
+["花生捲冰淇淋","東","甜點",320,"🌯","宜蘭礁溪","潤餅皮包花生糖粉、香菜與冰淇淋，奇妙卻和諧的組合。"],
+["奶凍捲","東","甜點",300,"🍰","宜蘭礁溪","蛋糕捲包奶凍，冰涼綿密，礁溪伴手禮排隊名物。"],
+["花蓮扁食","東","湯品",350,"🥟","花蓮市","花蓮版餛飩，皮薄餡鮮，百年老店傳承的好味道。"],
+["炸蛋蔥油餅","東","鹹點",420,"🍳","花蓮市","半熟炸蛋爆漿配蔥油餅，黃車藍車之爭是花蓮日常。"],
+["花蓮麻糬","東","甜點",180,"🍡","花蓮市","手工麻糬包花生芝麻，伴手禮店遍布花蓮市區。"],
+["剝皮辣椒雞湯","東","湯品",450,"🌶️","花蓮市","花蓮名產剝皮辣椒入湯，微辣甘甜，冬天暖身聖品。"],
+["台東米苔目","東","麵食",420,"🍜","台東市","米苔目滑溜配肉燥柴魚，台東人從早餐吃到宵夜。"],
+["池上便當","東","飯食",650,"🍱","台東池上","池上米香Q，木片飯盒裝著滷排骨與配菜，火車站前的美味。"],
+["釋迦冰淇淋","東","甜點",280,"🍦","台東市","台東鳳梨釋迦香甜，做成冰淇淋是夏日限定滋味。"],
+["鹿野紅烏龍","東","飲品",100,"🍵","台東鹿野","重發酵紅烏龍帶果香蜜味，鹿野高台的新興名茶。"],
+["卑南豬血湯","東","湯品",300,"🥣","台東市","豬血配大腸與酸菜，台東老店的古早味湯品。"],
+["鬼頭刀魚排","東","炸物",500,"🐟","台東成功","成功漁港現撈鬼頭刀，裹粉酥炸魚排鮮嫩多汁。"],
+["綠島海草冰","東","甜點",250,"🌊","台東綠島","海草做成的冰品清涼爽口，離島限定的海味甜點。"],
+["鹽酥雞","全台","炸物",600,"🍗","全台夜市","雞肉裹地瓜粉酥炸，九層塔與蒜頭是靈魂，台灣鹹酥雞揚名海外。"],
+["臭豆腐","全台","炸物",480,"🧀","全台夜市","發酵豆腐酥炸配台式泡菜，夜市氣味最濃烈的王者。"],
+["蚵仔煎","全台","炸物",450,"🦪","全台夜市","蚵仔、雞蛋與青菜粉漿煎，淋甜辣醬，夜市必點三寶之一。"],
+["肉粽","全台","飯食",550,"🍙","全台各地","南北粽大戰年年開打：北部炒米、南部水煮，各有擁護者。"],
+["燒仙草","全台","甜點",280,"🍮","全台夜市","仙草熬煮成熱甜湯，配芋圓珍珠，冬天夜市的暖心甜點。"],
+["愛玉冰","全台","甜點",180,"🍋","全台夜市","愛玉籽手洗出果膠，配檸檬汁清涼消暑，台灣原生植物的美味。"],
+["冬瓜茶","全台","飲品",150,"🧃","全台手搖飲店","冬瓜糖磚熬煮，甘甜清涼，是手搖飲的經典基底。"],
+["青草茶","全台","飲品",60,"🌿","全台青草店","多種青草熬煮退火，苦甘回韻，長輩的養生飲品。"],
+["地瓜球","全台","炸物",300,"🍠","全台夜市","地瓜泥搓球油炸壓膨，空心酥脆，夜市排隊小點心。"],
+["車輪餅","全台","甜點",220,"🥮","全台各地","麵糊烤成圓餅包紅豆奶油，銅板價的童年回憶。"],
+["雞蛋糕","全台","甜點",200,"🧁","全台夜市","造型雞蛋糕外酥內軟，夜市與廟口的懷舊香氣。"],
+["糖葫蘆","全台","甜點",180,"🍓","全台夜市","番茄或草莓裹亮晶晶糖衣，廟會夜市的童年滋味。"],
+["烤香腸","全台","鹹點",300,"🌭","全台夜市","炭烤香腸配生蒜頭，廟口與夜市的經典組合。"],
+["烤玉米","全台","鹹點",320,"🌽","全台夜市","炭火慢烤刷醬，玉米香甜帶焦香，耐心等待的美味。"],
+["鹽水雞","全台","鹹點",450,"🍗","全台夜市","冰鎮雞肉手撕拌蔬菜，胡椒鹽調味，清爽的夜市選擇。"],
+["滷味","全台","鹹點",500,"🍢","全台夜市","豆干、海帶、鴨翅滷香入味，加酸菜與蔥花最對味。"],
+["麻辣鴨血","全台","湯品",450,"🌶️","全台夜市","鴨血滑嫩吸滿麻辣湯汁，配臭豆腐是經典雙拼。"],
+["四神湯","全台","湯品",320,"🥣","全台夜市","薏仁、蓮子、芡實、茯苓燉豬腸，溫補的古早味湯品。"],
+["薑母鴨","全台","湯品",650,"🦆","全台各地","薑母與米酒燉鴨，冬天進補圍爐的代表鍋物。"],
+["燒餅油條","全台","鹹點",450,"🥖","全台早餐店","酥脆燒餅夾油條配豆漿，台式早餐的黃金組合。"],
+["台式飯糰","全台","飯食",480,"🍙","全台早餐店","糯米包油條、肉鬆、菜脯與滷蛋，份量十足的早餐。"],
+["蛋餅","全台","鹹點",350,"🌯","全台早餐店","粉漿蛋餅或酥皮蛋餅，配醬油膏，早餐店的人氣王。"],
+["蘿蔔糕","全台","鹹點",320,"🍰","全台早餐店","在來米糕煎得恰恰，配蒜蓉醬油膏，外酥內嫩。"],
+["水煎包","全台","鹹點",280,"🥟","全台市場","半煎半蒸的包子底酥脆，高麗菜或韭菜餡都受歡迎。"],
+["鍋貼","全台","鹹點",420,"🥟","全台各地","冰花鍋貼底部金黃酥脆，沾醋與辣油最過癮。"],
+["麻醬麵","全台","麵食",480,"🍜","全台麵攤","芝麻醬香濃拌麵，配小黃瓜絲與榨菜，簡單卻迷人。"],
+["陽春麵","全台","麵食",380,"🍜","全台麵攤","清湯油麵配肉燥豆芽，樸實的庶民麵食代表。"],
+["排骨飯","全台","飯食",680,"🍱","全台便當店","炸排骨配三樣菜的便當，是台灣人共同的午餐記憶。"],
+["甘蔗汁","全台","飲品",140,"🎋","全台夜市","現榨甘蔗汁清甜，配檸檬更清爽，夜市解膩良伴。"]
+];
+const SNACKS = RAW.map((r,i)=>({id:"s"+(i+1),name:r[0],region:r[1],category:r[2],kcal:r[3],emoji:r[4],area:r[5],story:r[6]}));
+const REGIONS = ["全部","北","中","南","東","全台"];
+const CATEGORIES = [...new Set(SNACKS.map(s=>s.category))];
+
+function filterSnacks(opts){
+  opts=opts||{};
+  const q=(opts.query||"").trim();
+  const region=opts.region||"全部";
+  const category=opts.category||"";
+  const eaten=opts.eaten||""; // "", "eaten", "todo"
+  const eatenSet=new Set(opts.eatenIds||[]);
+  const sort=opts.sort||"name";
+  let list=SNACKS.filter(s=>
+    (region==="全部"||s.region===region) &&
+    (!category||s.category===category) &&
+    (!q||s.name.includes(q)||s.story.includes(q)||s.area.includes(q)||s.category.includes(q)) &&
+    (eaten===""||(eaten==="eaten"?eatenSet.has(s.id):!eatenSet.has(s.id)))
+  );
+  if(sort==="kcal-asc") list=list.slice().sort((a,b)=>a.kcal-b.kcal||a.name.localeCompare(b.name,"zh-Hant"));
+  else if(sort==="kcal-desc") list=list.slice().sort((a,b)=>b.kcal-a.kcal||a.name.localeCompare(b.name,"zh-Hant"));
+  else list=list.slice().sort((a,b)=>a.name.localeCompare(b.name,"zh-Hant"));
+  return list;
+}
+function progress(eatenIds){
+  const valid=new Set(SNACKS.map(s=>s.id));
+  const n=[...new Set(eatenIds||[])].filter(id=>valid.has(id)).length;
+  return {eaten:n,total:SNACKS.length,percent:SNACKS.length?Math.round(n/SNACKS.length*100):0};
+}
+function shuffle(arr,rng){
+  const a=arr.slice(); const rand=typeof rng==="function"?rng:Math.random;
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function quizPrompt(snack){
+  const story=snack.story.split(snack.name).join("○○");
+  return "地區："+(snack.region==="全台"?"全台":snack.region+"部")+" · 分類："+snack.category+" · 約 "+snack.kcal+" 大卡\n知名覓食地："+snack.area+"\n線索："+story;
+}
+function makeQuiz(rng,count){
+  count=count||10;
+  const rand=typeof rng==="function"?rng:Math.random;
+  const picked=shuffle(SNACKS,rand).slice(0,Math.min(count,SNACKS.length));
+  return picked.map(answer=>{
+    const sameCat=SNACKS.filter(s=>s.id!==answer.id&&s.category===answer.category);
+    const others=SNACKS.filter(s=>s.id!==answer.id&&s.category!==answer.category);
+    const distractors=shuffle(sameCat,rand).concat(shuffle(others,rand)).slice(0,3);
+    const options=shuffle([answer,...distractors],rand);
+    return {answerId:answer.id,prompt:quizPrompt(answer),options:options.map(o=>({id:o.id,name:o.name,emoji:o.emoji}))};
+  });
+}
+function scoreQuiz(questions,answers){
+  let correct=0;
+  (questions||[]).forEach((q,i)=>{ if(answers&&answers[i]===q.answerId) correct++; });
+  const total=(questions||[]).length;
+  return {correct,total,percent:total?Math.round(correct/total*100):0};
+}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let eaten=new Set(store.get("tw-snacks-eaten",[]).filter(id=>SNACKS.some(s=>s.id===id)));
+let region="全部";
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+$("regionPills").innerHTML=REGIONS.map(r=>'<button type="button" class="pill" data-region="'+r+'" aria-pressed="'+(r===region)+'">'+(r==="全部"||r==="全台"?r:r+"部")+"</button>").join("");
+document.querySelectorAll("[data-region]").forEach(b=>b.addEventListener("click",()=>{
+  region=b.getAttribute("data-region");
+  document.querySelectorAll("[data-region]").forEach(x=>x.setAttribute("aria-pressed",x.getAttribute("data-region")===region));
+  render();
+}));
+$("catFilter").innerHTML='<option value="">全部分類</option>'+CATEGORIES.map(c=>"<option>"+esc(c)+"</option>").join("");
+
+function renderProgress(){
+  const p=progress([...eaten]);
+  $("progressText").textContent="已吃 "+p.eaten+" / "+p.total+"（"+p.percent+"%）";
+  $("progressBar").style.width=p.percent+"%";
+  $("progressHint").textContent = p.eaten===0 ? "在小吃卡上按「吃過了」開始收集你的美食足跡！"
+    : p.percent>=100 ? "🏆 全台小吃制霸！你就是傳說中的美食家。"
+    : p.percent>=50 ? "已經吃過一半了，繼續向全台制霸邁進！"
+    : "不錯的開始，下一站想吃什麼？";
+}
+function render(){
+  const list=filterSnacks({query:$("search").value,region,category:$("catFilter").value,
+    sort:$("sortSel").value,eaten:$("eatenFilter").value,eatenIds:[...eaten]});
+  $("resultCount").textContent="顯示 "+list.length+" / "+SNACKS.length+" 樣小吃";
+  $("emptyMsg").hidden=list.length>0;
+  $("snackGrid").innerHTML=list.map(s=>{
+    const isEaten=eaten.has(s.id);
+    return '<article class="snack"><div class="emoji" aria-hidden="true">'+s.emoji+"</div>"+
+    "<h3>"+esc(s.name)+"</h3>"+
+    '<div class="meta"><span class="tag">'+esc(s.region==="全台"?"全台":s.region+"部")+'</span><span class="tag">'+esc(s.category)+'</span> <span class="kcal">約 '+s.kcal+" 大卡</span></div>"+
+    '<div class="meta">📍 '+esc(s.area)+"</div><p>"+esc(s.story)+"</p>"+
+    '<div class="actions"><button type="button" class="secondary" data-detail="'+s.id+'">詳情</button>'+
+    '<button type="button" class="eaten-btn" data-eaten="'+s.id+'" aria-pressed="'+isEaten+'">'+(isEaten?"✅ 吃過了":"吃過了？")+"</button></div></article>";
+  }).join("");
+  document.querySelectorAll("[data-detail]").forEach(b=>b.addEventListener("click",()=>openDetail(b.getAttribute("data-detail"))));
+  document.querySelectorAll("[data-eaten]").forEach(b=>b.addEventListener("click",()=>toggleEaten(b.getAttribute("data-eaten"))));
+  renderProgress();
+}
+function toggleEaten(id){
+  eaten.has(id)?eaten.delete(id):eaten.add(id);
+  store.set("tw-snacks-eaten",[...eaten]); render();
+}
+function openDetail(id){
+  const s=SNACKS.find(x=>x.id===id); if(!s) return;
+  const isEaten=eaten.has(s.id);
+  $("detailBody").innerHTML='<div class="emoji">'+s.emoji+"</div><h2>"+esc(s.name)+"</h2>"+
+    '<p class="meta"><span class="tag">'+esc(s.region==="全台"?"全台":s.region+"部")+'</span><span class="tag">'+esc(s.category)+'</span> <span class="kcal">約 '+s.kcal+" 大卡</span></p>"+
+    "<p>📍 <strong>知名覓食地：</strong>"+esc(s.area)+"</p>"+
+    "<p>📖 <strong>小故事：</strong>"+esc(s.story)+"</p>"+
+    '<div class="row"><button type="button" id="detailEaten" aria-pressed="'+isEaten+'">'+(isEaten?"✅ 已吃過（點按取消）":"標記為吃過了")+'</button>'+
+    '<button type="button" class="ghost" id="detailClose">關閉</button></div>';
+  const d=$("detailDialog");
+  if(typeof d.showModal==="function"&&!d.open)d.showModal();else d.setAttribute("open","");
+  $("detailClose").addEventListener("click",()=>d.close());
+  $("detailEaten").addEventListener("click",()=>{toggleEaten(id);openDetail(id);});
+}
+["search"].forEach(id=>$(id).addEventListener("input",render));
+["catFilter","sortSel","eatenFilter"].forEach(id=>$(id).addEventListener("change",render));
+
+/* quiz UI */
+let quiz=null,quizIdx=0,quizAnswers=[],quizLocked=false;
+function renderQuiz(){
+  const box=$("quizBox");
+  if(!quiz){return;}
+  if(quizIdx>=quiz.length){
+    const sc=scoreQuiz(quiz,quizAnswers);
+    box.innerHTML="<h3>測驗完成！得分 "+sc.correct+" / "+sc.total+"（"+sc.percent+"%）</h3>"+
+      '<p class="muted">'+(sc.percent>=90?"🏆 小吃博士！":sc.percent>=70?"👏 很厲害，是個老饕！":sc.percent>=40?"🍜 不錯，再多吃幾攤就更熟了！":"🌱 沒關係，照著圖鑑吃一輪再來挑戰！")+"</p>"+
+      '<button type="button" id="quizAgain">再來一局</button>';
+    $("quizAgain").addEventListener("click",startQuiz);
+    return;
+  }
+  const q=quiz[quizIdx];
+  box.innerHTML='<p class="muted">第 '+(quizIdx+1)+" / "+quiz.length+" 題 · 目前答對 "+scoreQuiz(quiz.slice(0,quizIdx),quizAnswers).correct+" 題</p>"+
+    "<p style='white-space:pre-line'>"+esc(q.prompt)+"</p>"+
+    '<div class="quiz-opts">'+q.options.map(o=>'<button type="button" data-opt="'+o.id+'">'+o.emoji+" "+esc(o.name)+"</button>").join("")+"</div>"+
+    '<p id="quizFeedback" aria-live="polite"></p>';
+  quizLocked=false;
+  box.querySelectorAll("[data-opt]").forEach(b=>b.addEventListener("click",()=>{
+    if(quizLocked)return; quizLocked=true;
+    const chosen=b.getAttribute("data-opt");
+    quizAnswers[quizIdx]=chosen;
+    const correct=chosen===q.answerId;
+    box.querySelectorAll("[data-opt]").forEach(x=>{
+      if(x.getAttribute("data-opt")===q.answerId)x.classList.add("correct");
+      else if(x===b)x.classList.add("wrong");
+      x.disabled=true;
+    });
+    const ans=SNACKS.find(s=>s.id===q.answerId);
+    $("quizFeedback").innerHTML=(correct?"✅ 答對了！":"❌ 答錯了，正確答案是「"+esc(ans.name)+"」。")+
+      ' <button type="button" id="quizNext">'+(quizIdx+1>=quiz.length?"看結果":"下一題")+"</button>";
+    $("quizNext").addEventListener("click",()=>{quizIdx++;renderQuiz();});
+  }));
+}
+function startQuiz(){ quiz=makeQuiz(); quizIdx=0; quizAnswers=[]; renderQuiz(); }
+$("quizStart").addEventListener("click",startQuiz);
+
+$("statBadge").textContent="收錄 "+SNACKS.length+" 樣小吃 · "+CATEGORIES.length+" 大分類 · 北中南東全台";
+render();
+
+window.__app={SNACKS,REGIONS,CATEGORIES,filterSnacks,progress,makeQuiz,scoreQuiz,quizPrompt,shuffle,
+  getEaten:()=>[...eaten],toggleEaten,openDetail,startQuiz,
+  getQuizState:()=>({quiz,quizIdx,quizAnswers:quizAnswers.slice()})};
+</script>
+</body>
+</html>
